@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+REPO_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
+
+# shellcheck source=../lib/manifest.sh
+. "$REPO_ROOT/lib/manifest.sh"
+# shellcheck source=../lib/lint.sh
+. "$REPO_ROOT/lib/lint.sh"
+
+usage() {
+  cat <<'USAGE'
+Usage: prompts-init [--root DIR] [--name NAME] [--force]
+
+Create a prompts directory with manifest.json and a starter prompt.
+USAGE
+}
+
+root_dir=${PROMPTS_ROOT:-.}
+name=default
+force=0
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --root)
+      [ "$#" -ge 2 ] || { printf 'missing value for --root\n' >&2; exit 2; }
+      root_dir=$2
+      shift 2
+      ;;
+    --name)
+      [ "$#" -ge 2 ] || { printf 'missing value for --name\n' >&2; exit 2; }
+      name=$2
+      shift 2
+      ;;
+    --force)
+      force=1
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      printf 'unknown option: %s\n' "$1" >&2
+      exit 2
+      ;;
+  esac
+done
+
+case "$name" in
+  ''|*[!A-Za-z0-9._-]*)
+    printf 'name must use letters, digits, dot, underscore, or hyphen\n' >&2
+    exit 2
+    ;;
+esac
+
+prompts_dir="$root_dir/prompts"
+manifest_file="$prompts_dir/manifest.json"
+starter_file="$prompts_dir/welcome.md"
+
+mkdir -p "$prompts_dir"
+
+if [ -f "$manifest_file" ] && [ "$force" -ne 1 ]; then
+  printf 'manifest exists: %s\n' "$manifest_file"
+else
+  manifest_write "$manifest_file" "$name"
+  printf 'wrote %s\n' "$manifest_file"
+fi
+
+if [ -f "$starter_file" ] && [ "$force" -ne 1 ]; then
+  printf 'starter exists: %s\n' "$starter_file"
+else
+  starter_write "$starter_file" "$name"
+  printf 'wrote %s\n' "$starter_file"
+fi
+
+lint_manifest "$manifest_file"
+lint_prompts "$prompts_dir"
+printf 'prompts ready: %s\n' "$prompts_dir"
