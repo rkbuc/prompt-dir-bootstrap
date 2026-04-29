@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "name": "default",
+  "created_utc": "2025-01-01T00:00:00Z",
+  "prompts": [
+    {
+      "id": "welcome",
+      "file": "example.md",
+      "tags": ["intro", "starter"]
+    }
+  ]
+}
