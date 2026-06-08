@@ -55,8 +55,8 @@ lint_prompts() {
     return 1
   fi
   while IFS= read -r rel; do
-    if [ ! -f "$dir/$rel" ]; then
-      printf 'missing prompt: %s\n' "$rel" >&2
+    if [ ! -s "$dir/$rel" ]; then
+      printf 'empty prompt: %s\n' "$rel" >&2
       missing=1
     fi
   done < <(python3 - "$manifest" <<'PY'
