@@ -46,4 +46,9 @@ if lint_prompts "$TMP_DIR/three/prompts" >/dev/null 2>&1; then
 fi
 pass 'detects missing prompt file'
 
+if ! "$REPO_ROOT/bin/prompts-init" --help >/dev/null 2>&1; then
+  fail 'help exits cleanly'
+fi
+pass 'help exits cleanly'
+
 printf 'all tests passed\n'
